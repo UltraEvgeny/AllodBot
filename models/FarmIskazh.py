@@ -118,9 +118,9 @@ class FarmIskazh(Model):
     # [0.926 0.343]
 
     async def drop_items(self):
-        items_to_drop = 4
+        items_to_drop = 3
         bag_item_coords = [[0.801 + (0.926 - 0.801)*i/5, 0.343] for i in range(6)]
-        drop_confirm_coords = [0.46875, 0.48518519]
+        drop_confirm_coords = [0.68802083, 0.69722222]
         await self.kb.click(['b'])
         write_to_log({'event': 'drop_items', 'item_count': items_to_drop})
         for bag_item_coord in bag_item_coords[:items_to_drop]:
