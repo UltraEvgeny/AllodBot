@@ -66,6 +66,7 @@ class FarmIskazh(Model):
                     print('picked!!')
             else:
                 await self.leave_iskazh(completed=True)
+                await self.drop_items()
 
     async def enter_iskazh(self, delay=2):
         await self.kb.click(['left_control', 'm'], validation_level_press=2)
@@ -117,6 +118,17 @@ class FarmIskazh(Model):
     # [0.926 0.343]
 
     async def drop_items(self):
-        bag_item_4coords = [[0.801 + (0.926 - 0.801)*i/5, 0.343] for i in range(6)]
-        await self.kb.click(['b'], delay=0.2)
+        items_to_drop = 4
+        bag_item_coords = [[0.801 + (0.926 - 0.801)*i/5, 0.343] for i in range(6)]
+        drop_confirm_coords = [0.46875, 0.48518519]
+        await self.kb.click(['b'])
+        write_to_log({'event': 'drop_items', 'item_count': items_to_drop})
+        for bag_item_coord in bag_item_coords[:items_to_drop]:
+            await self.mouse.move_mouse(bag_item_coord)
+            await self.mouse.press('1')
+            await self.mouse.move_mouse(drop_confirm_coords)
+            await self.mouse.release_all('1')
+            await self.mouse.click('1')
+            await sleep(0.1)
+        await self.kb.click(['b'])
         return
