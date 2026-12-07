@@ -52,7 +52,7 @@ class StandAndAtackModel(Model):
             if self.status == 2:
                 break
             if (datetime.datetime.now() - self.last_move_dt).total_seconds() >   200 and not self.screen_scanner.state.is_combat_me:
-                self.fight_action.is_acting = False
+                await self.fight_action.pause()
                 await self.move.subact()
                 self.fight_action.is_acting = True
                 self.last_move_dt = datetime.datetime.now()

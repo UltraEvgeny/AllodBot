@@ -44,18 +44,22 @@ class FightAction(Action):
                         break
             await sleep(0)
 
+    async def pause(self):
+        self.is_acting = False
+        await self.do_combat_rotation.cast_finished.wait()
+
     async def kill_all(self, only_one_combat=False):
         self.is_acting = True
         await sleep(self.first_search_delay)
         while True:
             if only_one_combat:
                 if not self.parent_model.screen_scanner.state.is_combat_me:
-                    self.is_acting = False
+                    await self.pause()
                     break
                 await sleep(0.1)
             else:
                 if self.parent_model.monitor.out_of_combat_seconds > self.kill_all_search_time:
-                    self.is_acting = False
+                    await self.pause()
                     await sleep(2)
                     if self.parent_model.monitor.out_of_combat_seconds > 5:
                         break

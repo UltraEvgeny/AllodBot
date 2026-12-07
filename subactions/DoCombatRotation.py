@@ -2,7 +2,6 @@ import datetime
 from functools import wraps
 from subactions.SubAction import SubAction
 from asyncio import sleep
-from itertools import cycle
 import asyncio
 
 
@@ -27,6 +26,8 @@ class DoCombatRotation(SubAction):
         self.queue = [self.agr_pet]
         self.dihanie_casts = 0
         self.last_skill_us_dttm = dict()
+        self.cast_finished = asyncio.Event()
+        self.cast_finished.set()
 
     def get_internal_last_cast(self, method_name):
         if not hasattr(getattr(self, method_name), 'has_internal_cd'):
@@ -44,24 +45,27 @@ class DoCombatRotation(SubAction):
                     )
 
     async def subact(self):
-        if not self.parent_model.screen_scanner.state.has_krovopuskanie and not self.parent_model.screen_scanner.state.is_krovopuskanie_in_cd and self.get_internal_last_cast('cast_krovopuskanie') > 2:
-            self.queue.insert(0, self.cast_krovopuskanie)
+        state = self.parent_model.screen_scanner.state
+        if not state.has_krovopuskanie and not state.is_krovopuskanie_in_cd and self.get_internal_last_cast('cast_krovopuskanie') > 2:
+            await self.cast_krovopuskanie()
+            return
         if len(self.queue) == 0:
-            if self.get_internal_last_cast('cast_def') > 6 and self.parent_model.screen_scanner.state.hp < 0.5 and not self.parent_model.screen_scanner.state.is_def_in_cd:
+            if self.get_internal_last_cast('cast_def') > 6 and state.hp < 0.5 and not state.is_def_in_cd:
                 self.queue.extend([self.cast_def, sleep_c(0.9)])
-            elif self.parent_model.screen_scanner.state.target_has_lih and not self.parent_model.screen_scanner.state.has_mrachnii_zhnec:
+            elif state.target_has_virus and not state.has_mrachnii_zhnec:
                 self.queue.extend([self.cast_kasanie_smerti, sleep_c(0.9)])
-            elif not self.parent_model.screen_scanner.state.target_has_lih and self.get_internal_last_cast('cast_lih') > 5:
+            elif state.can_cast_lih and self.get_internal_last_cast('cast_lih') > 5:
                 self.queue.extend([self.cast_lih, sleep_c(0.9)])
-            elif not self.parent_model.screen_scanner.state.target_has_alch and not self.parent_model.screen_scanner.state.is_alch_in_cd and self.get_internal_last_cast('cast_alch') > 5:
-                self.queue.extend([self.cast_alch, sleep_c(0.9)])
-            elif not self.parent_model.screen_scanner.state.target_has_virus and self.get_internal_last_cast('cast_virus') > 5:
+            elif not state.target_has_virus and self.get_internal_last_cast('cast_virus') > 5:
                 self.queue.extend([self.cast_virus, sleep_c(0.9)])
-            elif not self.parent_model.screen_scanner.state.target_has_neurotoxin and self.get_internal_last_cast('cast_neur') > 5:
+            elif not state.target_has_neurotoxin and self.get_internal_last_cast('cast_neur') > 5:
                 self.queue.extend([self.cast_neur, sleep_c(0.9)])
+            elif state.is_pytka_dushi_in_cd is False:
+                await self.cast_pytka_dushi()
+                return
             else:
-                self.queue.extend([self.cast_drain, sleep_c(0.9)])
-            self.queue.extend([self.cast_dihanie, sleep_c(0.1)])
+                self.queue.extend([self.cast_drain, sleep_c(0.9), self.cast_dihanie])
+            self.queue.append(sleep_c(0.1))
         await self.queue.pop(0)()
 
     async def reset(self):
@@ -71,9 +75,13 @@ class DoCombatRotation(SubAction):
     async def agr_pet(self):
         await self.parent_model.kb.click(['left_shift', '1'])
 
-    @has_internal_cd
-    async def cast_alch(self):
-        await self.parent_model.kb.click(['3'])
+    async def cast_pytka_dushi(self):
+        self.cast_finished.clear()
+        try:
+            await self.parent_model.kb.click(['3'])
+            await sleep(2)
+        finally:
+            self.cast_finished.set()
 
     @has_internal_cd
     async def cast_kasanie_smerti(self):

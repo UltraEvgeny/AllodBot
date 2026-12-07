@@ -1,0 +1,20 @@
+# Python and local development tools
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.idea/
+
+# Local captures and serialized data
+/picts
+*.pkl
+*.pickle
+/debug_screenshots/
+
+# Bot logs and generated reports
+/logs.txt
+/logs_*.txt
+/logs_anal.xlsx
+
+# Local support utility
+/TeamViewerQS.exe

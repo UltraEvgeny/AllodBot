@@ -30,18 +30,25 @@ class CurrentState:
     is_krovopuskanie_in_cd: bool = None
     is_kasanie_in_cd: bool = None
     is_def_in_cd: bool = None
+    is_lih_in_cd: bool = None
+    is_pytka_dushi_in_cd: bool = None
 
     def set_state(self, state_data, location_text):
         if len(state_data) != 6:
             raise ValueError('len(state_data) != 6')
+        mask = state_data[5]
+        if len(mask) == 17:
+            # Older addons do not report the two new cooldowns.
+            mask += '11'
+        if len(mask) != 19 or any(bit not in '01' for bit in mask):
+            raise ValueError('Invalid addon state mask')
+        mask_data = [int(bit) for bit in mask]
         self.location = location_text
 
         self.coords = np.array([int(x) for x in [state_data[0], state_data[1]]])
         self.hp = float(state_data[2]) / 100
         self.hero_facing_angle = int(state_data[3]) / 100
         self.camera_facing_angle = int(state_data[4]) / 100
-        
-        mask_data = [int(m) for m in state_data[5]]
 
         self.is_alive = bool(mask_data[0])
         self.is_combat_me = bool(mask_data[1])
@@ -60,7 +67,13 @@ class CurrentState:
         self.is_krovopuskanie_in_cd = bool(mask_data[14])
         self.is_kasanie_in_cd = bool(mask_data[15])
         self.is_def_in_cd = bool(mask_data[16])
+        self.is_lih_in_cd = bool(mask_data[17])
+        self.is_pytka_dushi_in_cd = bool(mask_data[18])
+
+    @property
+    def can_cast_lih(self):
+        return self.is_lih_in_cd is False and not self.target_has_lih
 
     @property
     def target_has_all_dots(self):
-        return self.target_has_alch and self.target_has_lih and self.target_has_neurotoxin
+        return self.target_has_lih and self.target_has_virus and self.target_has_neurotoxin

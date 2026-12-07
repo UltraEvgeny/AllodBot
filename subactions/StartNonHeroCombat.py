@@ -1,5 +1,4 @@
 from subactions.SubactionWithRotation import SubactionWithRotation, sleep_c
-from asyncio import sleep
 
 
 class StartNonHeroCombat(SubactionWithRotation):
@@ -8,10 +7,15 @@ class StartNonHeroCombat(SubactionWithRotation):
         self.rotation = [
             lambda: self.parent_model.kb.click(['tab']),
             sleep_c(0.1),
-            lambda: (self.parent_model.kb.click(['left_alt', '3']) if not self.parent_model.screen_scanner.state.target_is_hero and not self.parent_model.screen_scanner.state.target_is_invul else sleep_c(0)),
+            self.open_with_lih,
             sleep_c(0.3),
             lambda: self.parent_model.kb.click(['arrow_left'], delay=0.6),
         ]
+
+    async def open_with_lih(self):
+        state = self.parent_model.screen_scanner.state
+        if state.can_cast_lih and not state.target_is_hero and not state.target_is_invul:
+            await self.parent_model.kb.click(['left_alt', '3'])
 
     @property
     def success_condition(self):
