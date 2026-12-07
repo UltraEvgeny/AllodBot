@@ -70,16 +70,16 @@ class FarmIskazh(Model):
 
     async def enter_iskazh(self, delay=2):
         await self.kb.click(['left_control', 'm'], validation_level_press=2)
-        await self.mouse.move_mouse([0.36822917, 0.7287037])
+        await self.mouse.move_mouse([0.39166667, 0.72962963])
         await self.mouse.click()
-        await self.mouse.move_mouse([0.49427083, 0.40555556])
+        await self.mouse.move_mouse([0.49479167, 0.23148148])
         await self.mouse.click()
         #await self.mouse.move_mouse([0.3796875, 0.63240741])
-        await self.mouse.move_mouse([0.3796875, 0.53703704]) # для первого (зелёного) слоя
+        await self.mouse.move_mouse([0.37604167, 0.28518519]) # для первого (зелёного) слоя
         await self.mouse.click()
         await self.mouse.move_mouse([0.68802083, 0.69722222])
         await self.mouse.click()
-        await sleep(0.5)
+        await sleep(1)
         await self.mouse.click()
         await self.wait_until_load(leave_locations=['Личный аллод'])
 
@@ -118,10 +118,10 @@ class FarmIskazh(Model):
     # [0.926 0.343]
 
     async def drop_items(self):
-        items_to_drop = 3
+        items_to_drop = 4
         bag_item_coords = [[0.801 + (0.926 - 0.801)*i/5, 0.343] for i in range(6)]
         drop_confirm_coords = [0.68802083, 0.69722222]
-        await self.kb.click(['b'])
+        await self.kb.click(['b'], validation_level_press=2)
         write_to_log({'event': 'drop_items', 'item_count': items_to_drop})
         for bag_item_coord in bag_item_coords[:items_to_drop]:
             await self.mouse.move_mouse(bag_item_coord)
@@ -130,5 +130,5 @@ class FarmIskazh(Model):
             await self.mouse.release_all('1')
             await self.mouse.click('1')
             await sleep(0.1)
-        await self.kb.click(['b'])
+        await self.kb.click(['b'], validation_level_press=2)
         return

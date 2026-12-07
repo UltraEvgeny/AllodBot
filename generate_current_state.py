@@ -21,9 +21,6 @@ class CurrentState:
         if len(state_data) != 6:
             raise ValueError('len(state_data) != 6')
         mask = state_data[5]
-        if len(mask) == 17:
-            # Older addons do not report the two new cooldowns.
-            mask += '11'
         if len(mask) != {mask_length} or any(bit not in '01' for bit in mask):
             raise ValueError('Invalid addon state mask')
         mask_data = [int(bit) for bit in mask]

@@ -52,7 +52,11 @@ class DoCombatRotation(SubAction):
         if len(self.queue) == 0:
             if self.get_internal_last_cast('cast_def') > 6 and state.hp < 0.5 and not state.is_def_in_cd:
                 self.queue.extend([self.cast_def, sleep_c(0.9)])
-            elif state.target_has_virus and not state.has_mrachnii_zhnec:
+            elif (
+                state.is_virus_in_cd is False
+                and not state.has_mrachnii_zhnec
+                and (not state.target_has_virus or not state.target_has_lih)
+            ):
                 self.queue.extend([self.cast_kasanie_smerti, sleep_c(0.9)])
             elif state.can_cast_lih and self.get_internal_last_cast('cast_lih') > 5:
                 self.queue.extend([self.cast_lih, sleep_c(0.9)])

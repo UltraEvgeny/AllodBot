@@ -32,15 +32,13 @@ class CurrentState:
     is_def_in_cd: bool = None
     is_lih_in_cd: bool = None
     is_pytka_dushi_in_cd: bool = None
+    is_virus_in_cd: bool = None
 
     def set_state(self, state_data, location_text):
         if len(state_data) != 6:
             raise ValueError('len(state_data) != 6')
         mask = state_data[5]
-        if len(mask) == 17:
-            # Older addons do not report the two new cooldowns.
-            mask += '11'
-        if len(mask) != 19 or any(bit not in '01' for bit in mask):
+        if len(mask) != 20 or any(bit not in '01' for bit in mask):
             raise ValueError('Invalid addon state mask')
         mask_data = [int(bit) for bit in mask]
         self.location = location_text
@@ -69,6 +67,7 @@ class CurrentState:
         self.is_def_in_cd = bool(mask_data[16])
         self.is_lih_in_cd = bool(mask_data[17])
         self.is_pytka_dushi_in_cd = bool(mask_data[18])
+        self.is_virus_in_cd = bool(mask_data[19])
 
     @property
     def can_cast_lih(self):

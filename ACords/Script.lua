@@ -79,7 +79,7 @@ function Update(params)
 		)
 		-- Slots 10 and 14 stay fixed so older bot versions skip the retired spell.
 		state2 = string.format(
-			[[X %d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d]]
+			[[X %d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d%d]]
 			----- mask start
 			,avatar.IsAlive() and 1 or 0 --# is_alive
 			,object.IsInCombat(avatarId) and 1 or 0 --# is_combat_me
@@ -100,6 +100,7 @@ function Update(params)
 			,spellInCd("Кровавая корка") --# is_def_in_cd
 			,spellInCd("Лихорадка", 0) --# is_lih_in_cd
 			,spellInCd("Пытка души", 0) --# is_pytka_dushi_in_cd
+			,spellInCd("Вирус", 0) --# is_virus_in_cd
 			----- mask end
 
 		)
